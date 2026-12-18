@@ -2260,6 +2260,7 @@
 
     // Service Worker の登録とアップデート検知
     const APP_VERSION = "1.0";
+    const UPDATE_SEEN_KEY = "keigo_update_seen_version";
     const appVersionBadge = document.getElementById("app-version-badge");
     if (appVersionBadge) {
       appVersionBadge.textContent = "ver" + APP_VERSION;
@@ -2277,6 +2278,20 @@
     let isRefreshing = false;
     let updateTimer = null;
 
+    function markUpdateSeen() {
+      try {
+        localStorage.setItem(UPDATE_SEEN_KEY, APP_VERSION);
+      } catch (e) {}
+    }
+
+    function hasSeenCurrentUpdate() {
+      try {
+        return localStorage.getItem(UPDATE_SEEN_KEY) === APP_VERSION;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function showUpdateBanner(worker) {
       pendingServiceWorker = worker || null;
       if (updateBanner) {
@@ -2284,7 +2299,13 @@
       }
     }
 
+    // 現在のバージョンでまだ一度も操作していなければ、テスト用アップデート通知を1回表示
+    if (!hasSeenCurrentUpdate()) {
+      showUpdateBanner(null);
+    }
+
     function startFullScreenUpdate() {
+      markUpdateSeen();
       if (updateBanner) updateBanner.classList.add("hidden");
       if (!updateProgressOverlay) return;
 
@@ -2355,6 +2376,7 @@
 
     if (updateCancelBtn) {
       updateCancelBtn.addEventListener("click", () => {
+        markUpdateSeen();
         if (updateBanner) updateBanner.classList.add("hidden");
       });
     }
